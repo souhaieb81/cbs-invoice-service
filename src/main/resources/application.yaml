@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cbs-invoice-service
+
+  # H2 Embedded Database Configuration
+  # Data path is configurable via CBS_DATA_PATH environment variable
+  # Default: ${user.home}/AppData/Local/CBS/InvoiceService/data (Windows)
+  # The path can be overridden by:
+  #   1. Environment variable: CBS_DATA_PATH=C:\custom\path
+  #   2. Command line: --cbs.data.path=C:\custom\path
+  #   3. External application.yaml in the data directory
+  datasource:
+    url: jdbc:h2:file:${cbs.data.path:${CBS_DATA_PATH:${user.home}/AppData/Local/CBS/InvoiceService/data}}/cbs_invoice_db;DB_CLOSE_ON_EXIT=FALSE;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ${CBS_DB_PASSWORD:}
+
+  # Database Initialization from SQL scripts
+  # Schema and seed data are loaded from classpath (internal)
+  # Additional data can be loaded from external path if file exists
+  sql:
+    init:
+      mode: always                          # always, embedded, never
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+      # Note: External data loading is handled by DataInitializationConfig
+
+  # JPA / Hibernate Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: none  # Disabled - using manual schema.sql instead
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    defer-datasource-initialization: true  # Run schema.sql before Hibernate validation
+
+  # H2 Console (for debugging - access at http://localhost:8080/h2-console)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+# Logging
+logging:
+  level:
+    com.cbs.invoice: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
